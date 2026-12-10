@@ -102,13 +102,53 @@ classDiagram
         +calcular_preco() float
     }
 
-    %% Relacionamentos
+    class BancoDados {
+        -arquivo_dados: str
+        -salas: list~Sala~
+        -eventos: list~Evento~
+        -clientes: list~Cliente~
+        -vendas: list~Venda~
+        +salvar_dados() void
+        +carregar_dados() void
+        +adicionar_sala(sala: Sala) void
+        +adicionar_evento(evento: Evento) void
+        +adicionar_cliente(cliente: Cliente) void
+        +registrar_venda(venda: Venda) void
+        +buscar_cliente(cpf: str) Cliente
+        +listar_eventos() list~Evento~
+    }
+
+    class Interface {
+        -db: BancoDados
+        +iniciar() void
+        +exibir_menu_principal() void
+        +cadastrar_sala() void
+        +cadastrar_evento() void
+        +cadastrar_cliente() void
+        +realizar_venda() void
+        +exibir_relatorios() void
+    }
+
+    %% Relacionamentos de Domínio
     Sala "1" *-- "1..*" Assento : possui
-    Venda "0..*" --> "1" Cliente : realizada por
-    Venda "1" o-- "1..*" Ingresso : contém
-    Evento "0..*" --> "1" Sala : ocorre em
-    Ingresso "0..*" --> "1" Evento : refere-se a
-    Ingresso "1" --> "1" Assento : reserva
+    Evento "0..*" --> "1" Sala : possui
+    Ingresso "0..*" --> "1" Evento : associado a
+    Ingresso "1" --> "1" Assento : associado a
+    Venda "0..*" --> "1" Cliente : possui
+    Venda "1" o-- "1..*" Ingresso : possui
+
+    %% Relacionamentos de Infraestrutura e Interface
+    Interface "1" --> "1" BancoDados : utiliza
+    Interface ..> Evento : manipula
+    Interface ..> Cliente : manipula
+    Interface ..> Venda : manipula
+    Interface ..> Ingresso : manipula
+    Interface ..> Sala : manipula
+
+    BancoDados ..> Sala : persiste
+    BancoDados ..> Evento : persiste
+    BancoDados ..> Cliente : persiste
+    BancoDados ..> Venda : persiste
 
     %% Heranças
     Evento <|-- EventoShow
@@ -118,4 +158,3 @@ classDiagram
     Ingresso <|-- IngressoInteira
     Ingresso <|-- IngressoMeia
     Ingresso <|-- IngressoVip
-```
